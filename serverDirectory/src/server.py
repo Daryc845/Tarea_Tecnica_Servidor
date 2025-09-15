@@ -1,10 +1,11 @@
+# server.py
 from flask import Flask, send_file, jsonify
 import sys
 import os
 
 app = Flask(__name__)
 
-# Class Song to store metadata
+# Clase Song para manejar metadatos
 class Song:
     def __init__(self, song_id, name, path):
         self.id = song_id
@@ -22,28 +23,23 @@ songs = [
     Song(5, "orioN - Bosa, Elena Rose", os.path.join(DATA_DIR, "5.mp3")),
 ]
 
-# Server name passed as an argument
 SERVER_NAME = sys.argv[1] if len(sys.argv) > 1 else "Server"
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 6000
 
 @app.route("/songs")
 def get_songs():
-    """Return the list of songs available on this server."""
+    """Devuelve la lista de canciones disponibles en este servidor."""
     return jsonify([{"id": s.id, "name": s.name} for s in songs])
 
 @app.route("/song/<int:song_id>")
 def get_song(song_id):
-    """Send a song file to the client."""
+    """Devuelve un archivo de canción al cliente."""
     song = next((s for s in songs if s.id == song_id), None)
     if song and os.path.exists(song.path):
-        print(f"[{SERVER_NAME}] Sending {song.name} to client")
+        print(f"[{SERVER_NAME}] Enviando {song.name} al cliente")
         return send_file(song.path, mimetype="audio/mpeg")
-    return {"error": "Song not found"}, 404
+    return {"error": "Canción no encontrada"}, 404
 
 if __name__ == "__main__":
-    port_map = {
-        "EstadosUnidos": 5001,
-        "Europa": 5002,
-        "Colombia": 5003,
-    }
-    port = port_map.get(SERVER_NAME, 5000)
-    app.run(host="0.0.0.0", port=port)
+    print(f"🎵 Iniciando {SERVER_NAME} en el puerto {PORT}...")
+    app.run(host="0.0.0.0", port=PORT)
